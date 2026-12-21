@@ -3,8 +3,10 @@
 ## What This Is
 Poli is a **civic engagement platform** that tracks U.S. politicians, their stances on issues, voting records, campaign finance, elections, and candidates. The goal is transparent, data-driven political information for voters.
 
-**Live URL:** https://getpoli.app — moving from Vercel to **Cloudflare Workers**
-(OpenNext, Workers Paid). Runbook and architecture: `docs/cloudflare-deploy.md`.
+**Live URL:** https://getpoli.app — served by **Cloudflare Workers** (OpenNext,
+Workers Paid) since 2026-12-21; the Vercel project is deleted. Runbook and
+architecture: `docs/cloudflare-deploy.md`. Test address:
+`https://poli.uiforhire.workers.dev`.
 **Supabase project:** `jzxgkvwbhdagqwvisxkt`
 
 ## Tech Stack

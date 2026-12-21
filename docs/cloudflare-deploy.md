@@ -165,6 +165,23 @@ works), so the cutover is a DNS change, and the iOS app needs no rebuild
 Rollback, any time before the Vercel project is deleted: remove the Custom
 Domain and restore the DNS records from step 1.
 
+*Done 2026-12-21, steps 1–3:* The Vercel project was deleted first, so
+`getpoli.app` and `www` answered Vercel's `404 DEPLOYMENT_NOT_FOUND` for a few
+minutes until the domains moved. Six proxied A records were removed:
+`getpoli.app`, `www` and `*.getpoli.app`, each to `64.29.17.x` and
+`216.198.79.65`. The CAA records, `cdn` (R2) and `_domainconnect` were left.
+The Custom Domain refused to attach until those records were gone ("already
+has externally managed DNS records"). `getpoli.app` and `www.getpoli.app` are
+Custom Domains on `poli`, with a Let's Encrypt certificate; `CRON_SECRET` is
+set. Rollback is gone with the Vercel project. Step 4 is still open.
+
+**The domains live in the dashboard, not in `wrangler.jsonc`, on purpose.**
+`wrangler deploy` publishes routes and custom domains only when the config
+lists them, so a deploy leaves these two alone. Listing them would make each
+deploy replace the domain set (`replace_state=true`), and any `routes` entry
+flips the `workers_dev` default to off, taking down the workers.dev address.
+If you move them into the config, list both and set `workers_dev` explicitly.
+
 ### 7. Crons
 
 Worker → **Settings** → **Triggers** lists both schedules. The Workers
