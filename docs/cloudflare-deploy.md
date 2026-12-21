@@ -173,7 +173,8 @@ minutes until the domains moved. Six proxied A records were removed:
 The Custom Domain refused to attach until those records were gone ("already
 has externally managed DNS records"). `getpoli.app` and `www.getpoli.app` are
 Custom Domains on `poli`, with a Let's Encrypt certificate; `CRON_SECRET` is
-set. Rollback is gone with the Vercel project. Step 4 is still open.
+set. Rollback is gone with the Vercel project. Step 4: merged as
+civic-codex-app/codex-app#36, and Workers Builds' production branch is `main`.
 
 **The domains live in the dashboard, not in `wrangler.jsonc`, on purpose.**
 `wrangler deploy` publishes routes and custom domains only when the config
