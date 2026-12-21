@@ -102,15 +102,22 @@ must exist at build time:
 in one request straight from `.env.local`, without being printed:
 
 ```powershell
-node scripts/cf-put-secrets.mjs          # dry run: names and lengths only
-node scripts/cf-put-secrets.mjs --apply
+node scripts/cf-put-secrets.mjs --without=CRON_SECRET          # dry run: names and lengths only
+node scripts/cf-put-secrets.mjs --apply --without=CRON_SECRET
 ```
 
 It sends `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `GNEWS_API_KEY`,
 `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, and nothing else
 from that file (not `DATABASE_URL`, not the data scripts' API keys). Re-run it
 to rotate a value. The Worker must exist first, so run it after the first
-build; the site deploys fine before then and simply lacks these until set.
+build. Until then the site deploys, but every page that renders on request
+returns 500 (`supabaseKey is required`); prerendered pages still serve.
+
+**Hold back `CRON_SECRET` until the cutover.** The Cron Triggers go live with
+the first deploy, on workers.dev, while Vercel Cron is still running. Without
+the secret, `custom-worker.ts` refuses each run and logs why; with it, both
+hosts would run daily-topics and weekly-maintenance against the same database.
+Step 6 adds it.
 
 ### 4. Test on the workers.dev URL
 
@@ -151,6 +158,8 @@ works), so the cutover is a DNS change, and the iOS app needs no rebuild
    `main`'s old `vercel.json`, and both hosts would start the daily-topics job
    at 12:00 UTC. It skips articles it already stored, but two runs starting in
    the same second can race past that check.
+   Once Vercel is gone, give the Worker its cron secret, which step 3 held
+   back: `node scripts/cf-put-secrets.mjs --apply`.
 4. Merge the PR, then set Workers Builds' production branch to `main`.
 
 Rollback, any time before the Vercel project is deleted: remove the Custom
