@@ -3,17 +3,10 @@ import { cookies } from 'next/headers'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { rateLimit } from '@/lib/utils/rate-limit'
 import { trackServerEvent } from '@/lib/utils/analytics-server'
+import { clientIp } from '@/lib/utils/request-meta'
 
 // Strict rate limit: 5 votes per minute per IP
 const POLL_VOTE_LIMIT = { windowMs: 60_000, maxRequests: 5 }
-
-function getIP(request: NextRequest): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown'
-  )
-}
 
 export async function POST(request: NextRequest) {
   const limited = rateLimit(request, POLL_VOTE_LIMIT, 'poll-vote')
@@ -41,7 +34,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const ip = getIP(request)
+    const ip = clientIp(request)
     const supabase = createServiceRoleClient()
 
     // Check if this IP already voted on this poll

@@ -1,7 +1,5 @@
 'use client'
 
-import { track } from '@vercel/analytics'
-
 // Generate a session ID for anonymous tracking
 function getSessionId(): string {
   if (typeof window === 'undefined') return ''
@@ -14,20 +12,16 @@ function getSessionId(): string {
 }
 
 /**
- * Track an event to both Vercel Analytics and our Supabase analytics.
+ * Track an event to our Supabase analytics (the admin dashboard).
  * Fire-and-forget — never blocks the UI.
+ *
+ * Events also went to Vercel Analytics until the move to Cloudflare, whose
+ * Web Analytics counts page views only and has no custom events.
  */
 export function trackEvent(
   name: string,
   data?: Record<string, string | number | boolean | null>
 ) {
-  // Vercel Analytics (their dashboard)
-  try {
-    track(name, data)
-  } catch {
-    // Vercel analytics may not be available in dev
-  }
-
   // Our Supabase analytics (admin dashboard)
   const payload = {
     event: name,

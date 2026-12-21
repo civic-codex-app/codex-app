@@ -1,0 +1,22 @@
+diff --git a/dist/build/copyTracedFiles.js b/dist/build/copyTracedFiles.js
+index 0ed741ab0e7b6122bd8c6834aebda3c60802dbce..47b67f046d589fa510b7e5d06230a1aa0ec597b5 100644
+--- a/dist/build/copyTracedFiles.js
++++ b/dist/build/copyTracedFiles.js
+@@ -236,7 +236,16 @@ File ${serverPath} does not exist
+         }
+         if (symlink) {
+             try {
+-                symlinkSync(symlink, to);
++                // Windows must be told a link is a directory. Left to guess, Node
++                // stats the target relative to `to`, which is not copied yet, and
++                // makes a file link that reads as "Access is denied". The type is
++                // ignored on every other platform.
++                let type;
++                try {
++                    type = statSync(from).isDirectory() ? "dir" : "file";
++                }
++                catch { }
++                symlinkSync(symlink, to, type);
+             }
+             catch (e) {
+                 if (e.code !== "EEXIST") {

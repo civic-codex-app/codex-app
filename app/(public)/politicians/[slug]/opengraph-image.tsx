@@ -1,7 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
 
-export const runtime = 'edge'
 export const alt = 'Politician Profile'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
 import { rateLimit, WRITE_OP } from '@/lib/utils/rate-limit'
+import { ipHash as hashClientIp, visitorGeo } from '@/lib/utils/request-meta'
 
 export async function POST(request: NextRequest) {
   try {
@@ -34,22 +35,13 @@ export async function POST(request: NextRequest) {
     const userAgent = request.headers.get('user-agent') ?? null
     const serverReferrer = request.headers.get('referer') ?? clientReferrer ?? null
 
-    // Vercel provides geo headers automatically on deployed apps
-    const city = request.headers.get('x-vercel-ip-city') ?? null
-    const region = request.headers.get('x-vercel-ip-country-region') ?? null
-    const country = request.headers.get('x-vercel-ip-country') ?? null
+    // Approximate location, from Cloudflare (request.cf) — see request-meta.ts
+    const { city, region, country } = visitorGeo(request)
 
     // Hash IP for anonymous grouping
     let ipHash: string | null = null
     try {
-      const forwarded = request.headers.get('x-forwarded-for')
-      const ip = forwarded?.split(',')[0]?.trim() ?? 'unknown'
-      const encoder = new TextEncoder()
-      const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(ip + 'poli-salt'))
-      ipHash = Array.from(new Uint8Array(hashBuffer))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('')
-        .slice(0, 16)
+      ipHash = await hashClientIp(request)
     } catch {
       // IP hashing failed — not critical
     }
@@ -68,8 +60,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Inject geo data from Vercel headers into event_data
-    if (city) sanitizedData._city = decodeURIComponent(city)
+    // Inject geo data into event_data
+    if (city) sanitizedData._city = city
     if (region) sanitizedData._region = region
     if (country) sanitizedData._country = country
 

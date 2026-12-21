@@ -37,6 +37,14 @@
   ],
   "exclude": [
     "node_modules",
-    "ios"
+    "ios",
+    // The Worker entry and Wrangler's generated runtime types are checked by
+    // tsconfig.worker.json instead. Workers' types redeclare fetch globals
+    // (`Response.json()` returns `unknown` there, `any` in the DOM lib), so
+    // letting them into the app's program breaks ~80 call sites.
+    "custom-worker.ts",
+    "cloudflare-env.d.ts",
+    ".open-next",
+    ".wrangler"
   ]
 }

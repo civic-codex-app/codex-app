@@ -1,9 +1,13 @@
-import { track } from '@vercel/analytics/server'
 import { createServiceRoleClient } from '@/lib/supabase/service-role'
+import { ipHash as hashClientIp } from '@/lib/utils/request-meta'
 
 /**
- * Track a server-side event to both Vercel and Supabase.
+ * Track a server-side event to our Supabase analytics (the admin dashboard).
  * Use in API routes, server actions, and server components.
+ *
+ * This also sent each event to Vercel Analytics until the move to Cloudflare.
+ * Cloudflare Web Analytics has no custom events, so `analytics_events` is now
+ * the only record of them.
  */
 export async function trackServerEvent(
   name: string,
@@ -17,14 +21,6 @@ export async function trackServerEvent(
 ) {
   const { userId, sessionId, pagePath, request } = options ?? {}
 
-  // Vercel Analytics
-  try {
-    await track(name, data)
-  } catch {
-    // May not be available in dev
-  }
-
-  // Supabase analytics
   try {
     const supabase = createServiceRoleClient()
 
@@ -38,11 +34,7 @@ export async function trackServerEvent(
       referrer = request.headers.get('referer') ?? undefined
 
       // Hash the IP for anonymous grouping (privacy-preserving)
-      const forwarded = request.headers.get('x-forwarded-for')
-      const ip = forwarded?.split(',')[0]?.trim() ?? 'unknown'
-      const encoder = new TextEncoder()
-      const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(ip + 'poli-salt'))
-      ipHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16)
+      ipHash = await hashClientIp(request)
     }
 
     await supabase.from('analytics_events').insert({

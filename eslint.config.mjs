@@ -28,6 +28,10 @@ export default defineConfig([
     'build/**',
     'next-env.d.ts',
     'public/**',
+    // Cloudflare build output and local Workers state.
+    '.open-next/**',
+    '.wrangler/**',
+    'cloudflare-env.d.ts',
     // Design exports, not app code.
     'poli-mobile-screens/**',
   ]),

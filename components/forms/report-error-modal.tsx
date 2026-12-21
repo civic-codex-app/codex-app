@@ -7,7 +7,12 @@ export function ReportErrorButton() {
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
-  const tsRef = useRef(Date.now())
+  // Mount time, for /api/submissions' "submitted under 2s" bot check. Set in
+  // an effect: Date.now() during render is impure (react-hooks/purity).
+  const tsRef = useRef(0)
+  useEffect(() => {
+    tsRef.current = Date.now()
+  }, [])
 
   const closeModal = useCallback(() => { setOpen(false); setSuccess(false) }, [])
 

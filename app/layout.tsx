@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { DM_Sans, Instrument_Serif } from 'next/font/google'
 import Script from 'next/script'
-import { VercelAnalytics } from '@/components/analytics/vercel-analytics'
+import { CloudflareWebAnalytics } from '@/components/analytics/cloudflare-web-analytics'
 import { getSiteSettings } from '@/lib/utils/site-settings'
 import './globals.css'
 
@@ -118,7 +118,7 @@ export default function RootLayout({
           }}
         />
         {children}
-        <VercelAnalytics />
+        <CloudflareWebAnalytics />
       </body>
     </html>
   )
