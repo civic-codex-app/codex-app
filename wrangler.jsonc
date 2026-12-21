@@ -37,8 +37,10 @@
     "R2_PUBLIC_URL": "https://cdn.getpoli.app"
   },
   "triggers": {
-    // Same schedules as vercel.json; custom-worker.ts maps each to its route.
-    "crons": ["0 12 * * *", "0 12 * * 0"]
+    // Same schedules as vercel.json; custom-worker.ts maps each to its route,
+    // by this exact string. Weekdays are 1-7 from Sunday, or SUN-SAT: the API
+    // rejects vercel.json's "0 12 * * 0" as an invalid cron string.
+    "crons": ["0 12 * * *", "0 12 * * SUN"]
   },
   // No "images" binding: every public <Image> is `unoptimized`, and without
   // the binding OpenNext serves the original file (Cloudflare Images bills per

@@ -15,7 +15,8 @@ import { default as handler } from './.open-next/worker.js'
 
 const CRON_ROUTES: Record<string, string> = {
   '0 12 * * *': '/api/cron/daily-topics',
-  '0 12 * * 0': '/api/cron/weekly-maintenance',
+  // Cloudflare numbers weekdays 1-7 from Sunday and rejects vercel.json's `0`.
+  '0 12 * * SUN': '/api/cron/weekly-maintenance',
 }
 
 export default {

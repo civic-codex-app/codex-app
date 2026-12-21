@@ -162,7 +162,9 @@ Worker → **Settings** → **Triggers** lists both schedules. The Workers
 dashboard shows each run under **Logs** (observability is on). A failed run
 throws, so it shows as an error. `custom-worker.ts` maps each schedule string
 to its route, so a schedule added in `wrangler.jsonc` also needs an entry
-there.
+there. Cloudflare numbers weekdays 1–7 from Sunday (or `SUN`–`SAT`), so
+vercel.json's weekly `0 12 * * 0` is `0 12 * * SUN` here; the API refused
+the `0` with "invalid cron string" and failed the first deploy.
 
 ### 8. Supabase Free plan
 
