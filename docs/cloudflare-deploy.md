@@ -53,6 +53,9 @@ done yet.
    npx wrangler r2 bucket create poli-opennext-cache
    ```
 
+*Done 2026-12-21:* Workers Paid is on, and `poli-opennext-cache` exists
+(Standard, WNAM) in the same account as the `codex` photo bucket.
+
 ### 2. Connect the repo (Workers Builds)
 
 Deploys must build on Cloudflare, **not on a laptop**: OpenNext copies any
@@ -64,11 +67,21 @@ Dashboard → **Workers & Pages** → **Create** → **Import a repository** →
 repo. Then:
 
 - **Project name:** `poli` (must match `name` in `wrangler.jsonc`)
-- **Production branch:** `cloudflare-workers` for now; switch to `main` after
-  the PR merges
 - **Build command:** `pnpm cf:build`
 - **Deploy command:** `pnpm exec opennextjs-cloudflare deploy`
   (it also uploads the prerendered pages into the R2 cache)
+- **Preview builds:** off until the cutover; until then every other branch,
+  `main` included, lacks this setup and would only fail
+- **Production branch:** the import form has no branch field and starts a
+  build of the default branch (`main`) the moment you click Deploy. Cancel
+  it, set Settings → Builds → Production branch to `cloudflare-workers`, then
+  push to that branch to start the real build. Switch it back to `main` after
+  the PR merges.
+
+*Done 2026-12-21:* Worker `poli` created, connected to
+`civic-codex-app/codex-app` through the Cloudflare Workers and Pages GitHub
+app (this repo only), production branch `cloudflare-workers`, build token
+"poli build token", the five variables below set (secrets encrypted).
 
 **Build variables** (Settings → Build → Variables and secrets). `next build`
 inlines `NEXT_PUBLIC_*` and prerenders pages that read Supabase, so these
@@ -85,20 +98,19 @@ must exist at build time:
 
 ### 3. Runtime secrets
 
-`wrangler.jsonc` already holds the non-secret values. Set the secrets on the
-Worker (each command prompts for the value; paste it from `.env.local`):
+`wrangler.jsonc` already holds the non-secret values. The six secrets go up
+in one request straight from `.env.local`, without being printed:
 
 ```powershell
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-npx wrangler secret put CRON_SECRET
-npx wrangler secret put GNEWS_API_KEY
-npx wrangler secret put R2_ENDPOINT
-npx wrangler secret put R2_ACCESS_KEY_ID
-npx wrangler secret put R2_SECRET_ACCESS_KEY
+node scripts/cf-put-secrets.mjs          # dry run: names and lengths only
+node scripts/cf-put-secrets.mjs --apply
 ```
 
-The Worker must exist before `secret put` works, so if the first build has not
-run yet, trigger it once (it will deploy fine and simply lack these until set).
+It sends `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `GNEWS_API_KEY`,
+`R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, and nothing else
+from that file (not `DATABASE_URL`, not the data scripts' API keys). Re-run it
+to rotate a value. The Worker must exist first, so run it after the first
+build; the site deploys fine before then and simply lacks these until set.
 
 ### 4. Test on the workers.dev URL
 
