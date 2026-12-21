@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "poli",
+  // custom-worker.ts wraps OpenNext's generated .open-next/worker.js and adds
+  // the scheduled handler for the crons below.
+  "main": "custom-worker.ts",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Self-reference, used by the memory queue to revalidate ISR pages
+      // (open-next.config.ts). The service name must match "name" above.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "poli"
+    }
+  ],
+  "r2_buckets": [
+    {
+      // Next's incremental cache: ISR pages and unstable_cache entries.
+      // Separate from the photo bucket behind cdn.getpoli.app.
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "poli-opennext-cache"
+    }
+  ],
+  // Non-secret runtime values. Secrets (SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET,
+  // GNEWS_API_KEY, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY) are set
+  // with `wrangler secret put`, never here. NEXT_PUBLIC_* values are inlined by
+  // `next build`, so they must be BUILD variables (docs/cloudflare-deploy.md);
+  // NEXT_PUBLIC_APP_URL is also here because custom-worker.ts reads it at runtime.
+  "vars": {
+    "NEXT_PUBLIC_APP_URL": "https://getpoli.app",
+    "R2_BUCKET_NAME": "codex",
+    "R2_PUBLIC_URL": "https://cdn.getpoli.app"
+  },
+  "triggers": {
+    // Same schedules as vercel.json; custom-worker.ts maps each to its route,
+    // by this exact string. Weekdays are 1-7 from Sunday, or SUN-SAT: the API
+    // rejects vercel.json's "0 12 * * 0" as an invalid cron string.
+    "crons": ["0 12 * * *", "0 12 * * SUN"]
+  },
+  // No "images" binding: every public <Image> is `unoptimized`, and without
+  // the binding OpenNext serves the original file (Cloudflare Images bills per
+  // transformation past the free allowance).
+  "observability": {
+    "enabled": true
+  }
+}

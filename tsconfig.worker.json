@@ -1,0 +1,17 @@
+{
+  // Type-checks the Cloudflare Worker entry against Workers' own runtime types
+  // (cloudflare-env.d.ts, from `pnpm cf:typegen`), apart from the Next app.
+  // See the exclude note in tsconfig.json.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["esnext"],
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
+  },
+  "include": ["custom-worker.ts", "cloudflare-env.d.ts"]
+}

@@ -3,11 +3,20 @@
 ## What This Is
 Poli is a **civic engagement platform** that tracks U.S. politicians, their stances on issues, voting records, campaign finance, elections, and candidates. The goal is transparent, data-driven political information for voters.
 
-**Live URL:** Deployed via Vercel (Next.js)
+**Live URL:** https://getpoli.app — served by **Cloudflare Workers** (OpenNext,
+Workers Paid) since 2026-12-21; the Vercel project is deleted. Runbook and
+architecture: `docs/cloudflare-deploy.md`. Test address:
+`https://poli.uiforhire.workers.dev`.
 **Supabase project:** `jzxgkvwbhdagqwvisxkt`
 
 ## Tech Stack
 - **Framework:** Next.js 16 (App Router) + React 19 + TypeScript
+- **Hosting:** Cloudflare Workers via `@opennextjs/cloudflare`. The auth guard
+  is `middleware.ts` (Edge), **not** `proxy.ts`: Next 16's proxy is Node-only
+  and OpenNext runs Node middleware only experimentally. Crons are Cron
+  Triggers in `wrangler.jsonc` mapped to routes in `custom-worker.ts`. Never
+  deploy a local build — OpenNext bakes `.env.local` into the bundle; deploys
+  go through Workers Builds. Visitor IP/location: `lib/utils/request-meta.ts`.
 - **Database:** Supabase (PostgreSQL) with Row-Level Security
 - **Styling:** Tailwind CSS **v3.4** with `tailwind.config.ts`, `darkMode: ['class']`,
   CSS variables (`--poli-*`). **Light is the default theme.** Bare `:root` is the

@@ -6,13 +6,17 @@ import puppeteer from 'puppeteer-core'
 import { existsSync } from 'node:fs'
 
 export const CHROME = [
+  process.env.CHROME_PATH,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
-].find((p) => existsSync(p))
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+].find((p) => p && existsSync(p))
 
 export function launch() {
   if (!CHROME) {
-    console.error('No Chrome or Chromium found in /Applications. Install one, or point puppeteer at a binary.')
+    console.error('No Chrome, Chromium or Edge found. Install one, or set CHROME_PATH to a browser binary.')
     process.exit(1)
   }
   return puppeteer.launch({
