@@ -98,15 +98,31 @@ if (!apply) {
   process.exit(0)
 }
 
-const payload = JSON.stringify(Object.fromEntries(sending.map((name) => [name, env[name]])))
-const result = spawnSync(
-  process.execPath,
-  [path.join(ROOT, 'node_modules', 'wrangler', 'bin', 'wrangler.js'), 'secret', 'bulk'],
-  {
+const WRANGLER = path.join(ROOT, 'node_modules', 'wrangler', 'bin', 'wrangler.js')
+const wranglerEnv = { ...process.env, WRANGLER_HIDE_BANNER: 'true' }
+
+// Piping the secrets in makes wrangler treat `secret bulk` as non-interactive,
+// and a non-interactive run refuses outright when the stored OAuth sign-in
+// needs renewing ("it's necessary to set a CLOUDFLARE_API_TOKEN"). `whoami`,
+// run first with the terminal attached, renews it.
+if (!process.env.CLOUDFLARE_API_TOKEN) {
+  const who = spawnSync(process.execPath, [WRANGLER, 'whoami'], {
     cwd: ROOT,
-    input: payload,
-    stdio: ['pipe', 'inherit', 'inherit'],
-    env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' },
-  },
-)
+    stdio: ['inherit', 'pipe', 'pipe'],
+    env: wranglerEnv,
+    encoding: 'utf8',
+  })
+  if (who.status !== 0 || !/You are logged in/.test(who.stdout)) {
+    console.error('\n✗ Wrangler is not signed in to Cloudflare. Run `npx wrangler login`, then re-run this.')
+    process.exit(1)
+  }
+}
+
+const payload = JSON.stringify(Object.fromEntries(sending.map((name) => [name, env[name]])))
+const result = spawnSync(process.execPath, [WRANGLER, 'secret', 'bulk'], {
+  cwd: ROOT,
+  input: payload,
+  stdio: ['pipe', 'inherit', 'inherit'],
+  env: wranglerEnv,
+})
 process.exit(result.status ?? 1)
